@@ -28,6 +28,8 @@ dependencies:
   simple_icons: ^14.0.0
   share_plus: ^13.3.0
   app_links: ^7.0.0
+  video_player: ^2.9.5
+  shared_preferences: ^2.3.5
 
 # path_provider_foundation ≥2.6 tira objective_c FFI con tag IOSSIMULATOR
 # y App Store rechaza el IPA (Validation failed 409).
@@ -53,10 +55,14 @@ flutter:
   assets:
     - assets/
     - assets/images/
-  # SF Pro Display es una fuente nativa de iOS, no necesita archivos de fuente
-  # fonts:
-  #   - family: SF Pro Display
-  #     fonts:
-  #       - asset: assets/fonts/SFProDisplay-Regular.ttf
-  #       - asset: assets/fonts/SFProDisplay-Bold.ttf
-  #         weight: 700
+    - assets/videos/
+  fonts:
+    - family: Alpha Brights
+      fonts:
+        - asset: assets/fonts/AlphaBrights.ttf
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Light.otf
+          weight: 300
+        - asset: assets/fonts/Montserrat-SemiBold.otf
+          weight: 600

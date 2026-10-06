@@ -4,6 +4,10 @@ import 'package:http/http.dart' as http;
 import 'aws_config.dart';
 
 class AWSVideoService {
+  /// Tutorial de inscripción en YouTube. Solo se usa si AWS no trae
+  /// `cumbreStandbyVideoId`. Si la API devuelve otro ID, ese gana.
+  static const String cumbreStandbyFallbackId = 'XkSdtaytS2A';
+
   static String _normalizeYoutubeVideoId(String input) {
     final raw = input.trim();
     if (raw.isEmpty) return '';
@@ -59,18 +63,55 @@ class AWSVideoService {
         final data = json.decode(response.body);
         final live =
             _normalizeYoutubeVideoId(data['liveVideoId']?.toString() ?? '');
-        debugPrint('[AWSVideoService] parsed liveVideoId="$live"');
+        final cumbre = _normalizeYoutubeVideoId(
+          data['cumbreLiveVideoId']?.toString() ?? '',
+        );
+        final standby = _normalizeYoutubeVideoId(
+          data['cumbreStandbyVideoId']?.toString() ?? '',
+        );
+        debugPrint(
+          '[AWSVideoService] liveVideoId="$live" cumbreLiveVideoId="$cumbre" cumbreStandbyVideoId="$standby"',
+        );
         return {
           'liveVideoId': live,
+          'cumbreLiveVideoId': cumbre,
+          'cumbreStandbyVideoId': standby,
         };
       } else {
         debugPrint('[AWSVideoService] fallback por status != 200');
-        return {'liveVideoId': ''};
+        return {
+          'liveVideoId': '',
+          'cumbreLiveVideoId': '',
+          'cumbreStandbyVideoId': '',
+        };
       }
     } catch (e, st) {
       debugPrint('[AWSVideoService] error: $e');
       debugPrint('[AWSVideoService] stack: $st');
-      return {'liveVideoId': ''};
+      return {
+        'liveVideoId': '',
+        'cumbreLiveVideoId': '',
+        'cumbreStandbyVideoId': '',
+      };
     }
+  }
+
+  /// En vivo usa solo [liveVideoId]. Si no hay señal, sigue la imagen.
+  /// Cumbre: señal propia, si no la de En vivo, y si tampoco hay en vivo
+  /// el video de espera (`cumbreStandbyVideoId`) en lugar de la imagen.
+  static String resolvePlaybackId(
+    Map<String, String> ids, {
+    required bool cumbre,
+  }) {
+    if (cumbre) {
+      final own = ids['cumbreLiveVideoId'] ?? '';
+      if (own.isNotEmpty) return own;
+      final live = ids['liveVideoId'] ?? '';
+      if (live.isNotEmpty) return live;
+      final standby = ids['cumbreStandbyVideoId'] ?? '';
+      if (standby.isNotEmpty) return standby;
+      return cumbreStandbyFallbackId;
+    }
+    return ids['liveVideoId'] ?? '';
   }
 }

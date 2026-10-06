@@ -5,7 +5,7 @@ import 'aws_config.dart';
 import '../models/event_model.dart';
 
 /// Servicio de eventos en AWS. Eventos general = pantalla Eventos principal.
-/// Eventos por ministerio = Next, Alive, Shift (categorías: next, alive, shift).
+/// Eventos por categoría = Next, Alive, Shift y Cumbre (next, alive, shift, cumbre).
 class AWSEventsService {
   static const String _generalKey = '__general__';
 
@@ -30,7 +30,7 @@ class AWSEventsService {
     return getEventsForMinistry(null, forceRefresh: forceRefresh);
   }
 
-  /// Eventos de un ministerio (next, alive, shift). null = todos (Eventos general).
+  /// Eventos de una categoría (next, alive, shift, cumbre). null = todos (Eventos general).
   static Future<List<EventModel>> getEventsForMinistry(
     String? category, {
     bool forceRefresh = false,

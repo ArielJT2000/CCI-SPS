@@ -6,7 +6,9 @@ import 'aws_events_service.dart';
 import 'notification_service.dart';
 import '../navigation/main_navigation.dart';
 import '../pantallas/alive.dart';
+import '../pantallas/cumbre.dart';
 import '../pantallas/shift.dart';
+import '../widgets/pushed_screen_back_overlay.dart';
 
 // Importar Firebase para Android e iOS
 import 'package:firebase_messaging/firebase_messaging.dart'
@@ -467,17 +469,20 @@ class FCMService {
 
       pendingEventId = eventId.isNotEmpty ? eventId : null;
       pendingCategory = category.isNotEmpty ? category : 'general';
-      if (category == 'alive' || category == 'shift') {
-        // Cerrar pantallas encima del shell y luego push Alive/Shift.
+      if (category == 'alive' ||
+          category == 'shift' ||
+          category == 'cumbre') {
+        // Cerrar pantallas encima del shell y luego push la pantalla de la categoría.
         _popToMainShell();
         Future.delayed(const Duration(milliseconds: 350), () {
           final state = _navigatorKey?.currentState;
           if (state != null && state.mounted) {
-            if (category == 'alive') {
-              state.push(MaterialPageRoute(builder: (_) => const Alive()));
-            } else {
-              state.push(MaterialPageRoute(builder: (_) => const Shift()));
-            }
+            final Widget screen = switch (category) {
+              'alive' => const Alive(),
+              'shift' => const Shift(),
+              _ => const PushedScreenBackOverlay(child: Cumbre()),
+            };
+            state.push(MaterialPageRoute(builder: (_) => screen));
             _signalPendingEvent();
           }
         });

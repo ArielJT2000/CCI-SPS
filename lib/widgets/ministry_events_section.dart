@@ -4,15 +4,24 @@ import '../utils/aws_events_service.dart';
 import '../models/event_model.dart';
 import 'event_card.dart';
 
-/// Sección reutilizable "Información" con eventos por categoría (next, alive, shift).
+/// Sección reutilizable "Información" con eventos por categoría
+/// (next, alive, shift, cumbre).
 /// Usa AWS igual que Eventos general; las notificaciones se gestionan desde el backend por categoría.
 class MinistryEventsSection extends StatefulWidget {
-  /// Categoría del ministerio: 'next', 'alive' o 'shift'.
+  /// Categoría: 'next', 'alive', 'shift', 'cumbre', etc.
   final String category;
+  final String title;
+  final String emptyLabel;
+  final TextStyle? titleStyle;
+  final bool centerTitle;
 
   const MinistryEventsSection({
     super.key,
     required this.category,
+    this.title = 'Información',
+    this.emptyLabel = 'No hay eventos programados.',
+    this.titleStyle,
+    this.centerTitle = false,
   });
 
   @override
@@ -59,16 +68,19 @@ class _MinistryEventsSectionState extends State<MinistryEventsSection> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: widget.centerTitle
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         Padding(
           padding: EdgeInsets.only(
-            left: screenWidth * 0.02,
+            left: widget.centerTitle ? 0 : screenWidth * 0.02,
             bottom: screenHeight * 0.02,
           ),
           child: Text(
-            'Información',
-            style: getSectionTitleStyle(screenWidth),
+            widget.title,
+            textAlign: widget.centerTitle ? TextAlign.center : TextAlign.start,
+            style: widget.titleStyle ?? getSectionTitleStyle(screenWidth),
           ),
         ),
         FutureBuilder<List<EventModel>>(
@@ -90,7 +102,7 @@ class _MinistryEventsSectionState extends State<MinistryEventsSection> {
               return Padding(
                 padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
                 child: Text(
-                  'No hay eventos programados.',
+                  widget.emptyLabel,
                   style:
                       getBodyTextStyle(screenWidth).copyWith(color: grisMedio),
                 ),

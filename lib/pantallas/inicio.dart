@@ -11,6 +11,9 @@ import 'transmisiones.dart';
 import 'ofrendas.dart';
 import 'youth.dart';
 import 'ubicacion.dart';
+import 'cumbre.dart';
+import 'cumbre_promo_splash.dart';
+import '../utils/cumbre_promo_gate.dart';
 import '../Informacion/actividades_externas.dart';
 
 /// Solo el logo del encabezado (~−30 % respecto a 0.20 del ancho); el rótulo CCI conserva el tamaño de cuerpo estándar.
@@ -332,6 +335,8 @@ class _InicioState extends State<Inicio> with TickerProviderStateMixin {
           textAlign: TextAlign.start,
         ),
         SizedBox(height: screenHeight * 0.025),
+        _buildCumbreTile(context, screenWidth, screenHeight),
+        SizedBox(height: _bentoGap),
         _buildBentoNavTile(
           context: context,
           screenWidth: screenWidth,
@@ -466,6 +471,95 @@ class _InicioState extends State<Inicio> with TickerProviderStateMixin {
     );
   }
 
+  Widget _buildCumbreTile(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_bentoRadius),
+        border: Border.all(
+          color: colorWithOpacity(Cumbre.naranja, 0.45),
+          width: 0.8,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_bentoRadius - 0.5),
+        child: Material(
+          color: negro,
+          child: InkWell(
+            onTap: () => _openCumbre(context),
+            child: SizedBox(
+              height: 128,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    'assets/images/fondocomple.png',
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0, -0.15),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          Color(0xE6000000),
+                          Color(0x99000000),
+                          Color(0x66000000),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      screenWidth * 0.045,
+                      14,
+                      screenWidth * 0.03,
+                      14,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'CUMBRE GLOBAL CCI',
+                                style: TextStyle(
+                                  fontFamily: 'Montserrat',
+                                  fontWeight: FontWeight.w600,
+                                  color: Cumbre.naranja,
+                                  fontSize: screenWidth < 360 ? 15 : 17,
+                                  letterSpacing: 0.4,
+                                  height: 1.15,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Image.asset(
+                          'assets/images/Logo cumbre.png',
+                          height: 72,
+                          fit: BoxFit.contain,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildBentoNavTile({
     required BuildContext context,
     required double screenWidth,
@@ -567,6 +661,20 @@ class _InicioState extends State<Inicio> with TickerProviderStateMixin {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _openCumbre(BuildContext context) async {
+    var showPromo = false;
+    try {
+      showPromo = await CumbrePromoGate.shouldShow();
+    } catch (_) {
+      showPromo = false;
+    }
+    if (!context.mounted) return;
+    _navigateToScreen(
+      context,
+      showPromo ? const CumbrePromoSplash() : const Cumbre(),
     );
   }
 

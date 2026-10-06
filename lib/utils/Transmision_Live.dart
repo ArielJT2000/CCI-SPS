@@ -7,10 +7,16 @@ class TransmisionLive extends StatefulWidget {
   final String? fallbackImagePath;
   final String title;
 
+  /// `false`: señal de En vivo (`liveVideoId`).
+  /// `true`: señal propia de la Cumbre (`cumbreLiveVideoId`); si viene vacía,
+  /// usa la de En vivo hasta que haya una transmisión distinta.
+  final bool cumbreStream;
+
   const TransmisionLive({
     super.key,
     this.fallbackImagePath,
     this.title = 'Transmisión en Vivo',
+    this.cumbreStream = false,
   });
 
   @override
@@ -20,6 +26,9 @@ class TransmisionLive extends StatefulWidget {
 class _TransmisionLiveState extends State<TransmisionLive> {
   String? _liveVideoId;
   bool _isLoading = true;
+
+  /// En la Cumbre, sin señal en vivo, el video es el tutorial y no arranca solo.
+  bool _pausedUntilPlay = false;
 
   @override
   void initState() {
@@ -31,8 +40,18 @@ class _TransmisionLiveState extends State<TransmisionLive> {
     try {
       final videoIds = await AWSVideoService.getVideoIds();
       if (mounted) {
+        final playbackId = AWSVideoService.resolvePlaybackId(
+          videoIds,
+          cumbre: widget.cumbreStream,
+        );
+        final ownLive = videoIds['cumbreLiveVideoId'] ?? '';
+        final churchLive = videoIds['liveVideoId'] ?? '';
         setState(() {
-          _liveVideoId = videoIds['liveVideoId'];
+          _liveVideoId = playbackId;
+          _pausedUntilPlay = widget.cumbreStream &&
+              ownLive.isEmpty &&
+              churchLive.isEmpty &&
+              playbackId.isNotEmpty;
           _isLoading = false;
         });
       }
@@ -64,7 +83,7 @@ class _TransmisionLiveState extends State<TransmisionLive> {
     return YoutubePlayerBase(
       videoId: _liveVideoId!,
       title: widget.title,
-      autoPlay: true,
+      autoPlay: !_pausedUntilPlay,
     );
   }
 }

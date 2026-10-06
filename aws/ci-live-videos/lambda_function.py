@@ -24,6 +24,9 @@ from datetime import datetime
 
 HTTP_TIMEOUT_SEC = 15
 
+# Tutorial de inscripción. Se devuelve si el ítem aún no tiene cumbreStandbyVideoId.
+DEFAULT_CUMBRE_STANDBY_VIDEO_ID = "XkSdtaytS2A"
+
 dynamodb = boto3.resource("dynamodb")
 table_name = os.environ.get("DYNAMODB_TABLE_NAME", "cci-live-status")
 table = dynamodb.Table(table_name)
@@ -76,25 +79,33 @@ def _is_video_still_live(api_key, video_id):
         return True
 
 
-def _read_from_dynamodb():
-    """Lee liveVideoId guardado en DynamoDB"""
+def _read_item():
+    """Lee el ítem de estado. videoId = En vivo. cumbreVideoId = señal aparte."""
     try:
         response = table.get_item(Key={"status": "live"})
-        item = response.get("Item", {})
-        return item.get("videoId", "")
+        return response.get("Item", {}) or {}
     except Exception as e:
         print(f"Error leyendo DynamoDB: {str(e)}")
-        return ""
+        return {}
+
+
+def _read_from_dynamodb():
+    """Lee liveVideoId guardado en DynamoDB"""
+    return _read_item().get("videoId", "") or ""
 
 
 def _write_to_dynamodb(live_video_id):
-    """Guarda en DynamoDB. notified solo True cuando hay videoId (hay transmisión)."""
+    """Guarda En vivo sin borrar cumbreVideoId (las dos señales son independientes)."""
     try:
+        existing = _read_item()
         has_live = bool(live_video_id)
         table.put_item(
             Item={
                 "status": "live",
                 "videoId": live_video_id,
+                "cumbreVideoId": existing.get("cumbreVideoId", "") or "",
+                "cumbreStandbyVideoId": existing.get("cumbreStandbyVideoId", "")
+                or DEFAULT_CUMBRE_STANDBY_VIDEO_ID,
                 "timestamp": datetime.utcnow().isoformat(),
                 "notified": has_live,
             }
@@ -177,7 +188,14 @@ def lambda_handler(event, context):
     }
 
     if _is_api_invocation(event):
-        live_id = _read_from_dynamodb()
+        item = _read_item()
+        live_id = item.get("videoId", "") or ""
+        # Señal propia de la Cumbre. Puede ser un live distinto o un video.
+        # No se valida como "en vivo" para no borrar un video normal.
+        cumbre_id = item.get("cumbreVideoId", "") or ""
+        standby_id = (
+            item.get("cumbreStandbyVideoId", "") or DEFAULT_CUMBRE_STANDBY_VIDEO_ID
+        )
         if live_id and API_KEY:
             if _is_video_still_live(API_KEY, live_id):
                 print(f"API: liveVideoId validado en YouTube: {live_id}")
@@ -188,7 +206,13 @@ def lambda_handler(event, context):
         return {
             "statusCode": 200,
             "headers": headers,
-            "body": json.dumps({"liveVideoId": live_id or ""}),
+            "body": json.dumps(
+                {
+                    "liveVideoId": live_id or "",
+                    "cumbreLiveVideoId": cumbre_id or "",
+                    "cumbreStandbyVideoId": standby_id or "",
+                }
+            ),
         }
 
     live_video_id = _get_from_youtube(API_KEY, CHANNEL_ID)
