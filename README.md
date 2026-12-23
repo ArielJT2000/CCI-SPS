@@ -1,20 +1,59 @@
 # CCI App
 
-Aplicación oficial de CCI San Pedro Sula (eventos, transmisiones, notificaciones).
+Official mobile app of CCI San Pedro Sula. It brings events, announcements, push notifications and live broadcasts into one place for the congregation.
 
-## Notificaciones push (iOS)
+Published on the App Store and Google Play.
 
-Para que las push funcionen en iOS hay que configurar APNs en Firebase. Guía paso a paso: **[docs/FIREBASE_PUSH_SETUP.md](docs/FIREBASE_PUSH_SETUP.md)**.
+## Features
 
-## Getting Started
+- Announcements and event information
+- Push notifications (Firebase Cloud Messaging, with APNs on iOS)
+- Live broadcasts streamed inside the app
+- Deep links for sharing content
+- Single Flutter codebase for iOS, Android and web
 
-This project is a starting point for a Flutter application.
+## Tech stack
 
-A few resources to get you started if this is your first Flutter project:
+| Layer | Technology |
+| --- | --- |
+| Mobile and web | Flutter, Dart |
+| Backend | AWS serverless: API Gateway, Lambda, DynamoDB, S3 |
+| Security and monitoring | IAM, CloudWatch |
+| Push notifications | Firebase Cloud Messaging, APNs |
+| Hosting (web) | Firebase Hosting |
+| Tooling | Git, GitHub Actions |
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Project structure
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+lib/        Flutter app source (UI, state, services)
+aws/        Serverless backend (Lambda functions and API configuration)
+hosting/    Web hosting configuration
+docs/       Setup guides (for example, push notifications on iOS)
+ios/ web/ macos/   Platform-specific projects
+test/       Tests
+```
+
+## Architecture
+
+The app calls a serverless API on AWS (API Gateway and Lambda) that reads and writes data in DynamoDB and serves media from S3. Access is controlled with IAM roles and the services are monitored with CloudWatch. Push notifications are delivered through Firebase.
+
+## Getting started
+
+Requirements: Flutter SDK, Xcode (for iOS), Android Studio (for Android).
+
+```bash
+flutter pub get
+flutter run
+```
+
+Environment values (API URLs, Firebase configuration) are not stored in this repository. See `GUIA_CONFIGURACION.md` for the setup steps, and `docs/FIREBASE_PUSH_SETUP.md` to enable push notifications on iOS.
+
+## My role
+
+I designed and built the app and its backend: the Flutter client, the AWS serverless API, push notifications, and the release process for both app stores.
+
+## Author
+
+Ariel Trochez
+GitHub: [ArielJT2000](https://github.com/ArielJT2000)
